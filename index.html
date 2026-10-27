@@ -1028,7 +1028,12 @@ select.filled{background-color:var(--bg-input-filled);border-color:var(--border-
 .lbg-sc-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
 .lbg-sc-btns a,.lbg-sc-btns button{display:flex;align-items:center;justify-content:center;padding:12px;border-radius:10px;border:1px solid rgba(76,161,84,.45);background:transparent;color:#e8f0e8;font:600 14px 'DM Sans',sans-serif;text-decoration:none;cursor:pointer;}
 .lbg-sc-btns .lbg-sc-main{grid-column:1/-1;background:#4ca154;border-color:#4ca154;color:#0f130f;font-weight:700;}
-.lbg-sc-btns>[data-m]:last-child:nth-child(odd){grid-column:1/-1;}
+.lbg-sc-btns a[data-m="download"]{grid-column:1/-1;gap:8px;background:#4ca154;border-color:#4ca154;color:#0f130f;font-weight:700;}
+.lbg-sc-btns .lbg-sc-main{background:transparent;border-color:rgba(76,161,84,.45);color:#e8f0e8;gap:8px;}
+.lbg-sc img{cursor:pointer;aspect-ratio:1080/1350;}
+.lbg-sc-toast{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(76,161,84,.15);border:1px solid rgba(76,161,84,.45);font:600 13px 'DM Sans',sans-serif;color:#e8f0e8;text-align:center;}
+.rh-share{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;border-radius:999px;border:1px solid rgba(76,161,84,.55);background:rgba(76,161,84,.12);color:#e8f0e8;font:600 13px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap;}
+.rh-share:hover{background:rgba(76,161,84,.22);}
 .lbg-sc-hint{margin:10px 0 0;font:500 12px 'DM Sans',sans-serif;color:rgba(255,255,255,.6);text-align:center;}
 .sum-top-btns{display:flex;align-items:center;gap:6px;flex-shrink:0;}
 @media(max-width:360px){
@@ -3465,7 +3470,7 @@ if(lbtn)lbtn.addEventListener('click',()=>{
     }
   }catch(e){}
 });
-try{const _sb=document.querySelector('#rc .sum-box');if(_sb&&!document.getElementById('ibtn')){const b=document.createElement('button');b.id='ibtn';b.type='button';b.className='img-share-btn';b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg>Share as image';_sb.after(b);b.addEventListener('click',()=>_lbgCard(p1L,p2L));}}catch(e){}
+try{const _sb=document.querySelector('#rc .sum-box');if(_sb&&!document.getElementById('ibtn')){const b=document.createElement('button');b.id='ibtn';b.type='button';b.className='img-share-btn';b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg>Share as image';_sb.after(b);b.addEventListener('click',()=>_lbgCard(p1L,p2L));}const _rh=document.querySelector('#rc .rh');if(_rh&&!_rh.querySelector('.rh-share')){const t=document.createElement('button');t.type='button';t.className='rh-share';t.setAttribute('aria-label','Share result as image');t.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share';_rh.appendChild(t);t.addEventListener('click',()=>{track('share_card_action',{method:'top_icon'});_lbgCard(p1L,p2L);});}}catch(e){}
 }
 function _lbgCardData(p1L,p2L){
   const _a=ambState();const secs=[];
@@ -3526,9 +3531,17 @@ async function _lbgCard(p1L,p2L){
   const durl=URL.createObjectURL(blob);const msg=`Lovebird pairing: 1.0 ${p1L} × 0.1 ${p2L}\nSee every outcome: ${url}`;
   const canFile=!!(navigator.canShare&&navigator.canShare({files:[file]}));
   const ov=document.createElement('div');ov.className='lbg-sc-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Share result as image');
-  ov.innerHTML=`<div class="lbg-sc"><button type="button" class="lbg-sc-x" aria-label="Close">×</button><img src="${durl}" alt="Pairing result card"><div class="lbg-sc-btns">${canFile?'<button type="button" data-m="native" class="lbg-sc-main">Share image</button>':''}<a data-m="whatsapp" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><a data-m="facebook" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" rel="noopener">Facebook</a><a data-m="download" href="${durl}" download="lovebird-pairing.png">Download</a></div><p class="lbg-sc-hint">In the Facebook or Messenger app, long-press the image to save it.</p></div>`;
+  ov.innerHTML=`<div class="lbg-sc"><button type="button" class="lbg-sc-x" aria-label="Close">×</button><img src="${durl}" width="1080" height="1350" alt="Pairing result card" title="Tap to save"><div class="lbg-sc-btns"><a data-m="download" href="${durl}" download="lovebird-pairing.png"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Download image</a>${canFile?'<button type="button" data-m="native" class="lbg-sc-main">Share image</button>':''}<a data-m="whatsapp" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><a data-m="facebook" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" rel="noopener">Facebook</a></div><p class="lbg-sc-hint">Tip: you can also long-press the image to save it.</p></div>`;
   const close=()=>{ov.remove();setTimeout(()=>URL.revokeObjectURL(durl),60000);};
-  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.lbg-sc-x')){close();return;}const b=e.target.closest('[data-m]');if(!b)return;const m=b.getAttribute('data-m');track('share_card_action',{method:m});_lbgCl('share_card_'+m,m);if(m==='native'){e.preventDefault();navigator.share({files:[file],text:msg}).then(()=>{track('share_card_action',{method:'native_done'});_lbgCl('share_card_native_done','shared');}).catch(()=>{});}});
+  const ua=navigator.userAgent||'';const inApp=/FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|MicroMessenger/i.test(ua);const iOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const _toast=t=>{let el=ov.querySelector('.lbg-sc-toast');if(!el){el=document.createElement('p');el.className='lbg-sc-toast';ov.querySelector('.lbg-sc-btns').after(el);}el.textContent=t;};
+  const _save=()=>{
+    if(inApp){_toast('This app blocks downloads. Long-press the image above and tap Save, or open this page in Chrome or Safari.');return;}
+    if(iOS&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).then(()=>{track('share_card_action',{method:'download_done'});_lbgCl('share_card_download_done','saved');}).catch(()=>{});_toast('Tap "Save Image" to add it to your Photos.');return;}
+    const a=document.createElement('a');a.href=durl;a.download='lovebird-pairing.png';document.body.appendChild(a);a.click();a.remove();
+    _toast('Saved. Find it in your Downloads or Gallery.');
+  };
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.lbg-sc-x')){close();return;}if(e.target.tagName==='IMG'){track('share_card_action',{method:'image_tap'});_lbgCl('share_card_image_tap','image_tap');_save();return;}const b=e.target.closest('[data-m]');if(!b)return;const m=b.getAttribute('data-m');track('share_card_action',{method:m});_lbgCl('share_card_'+m,m);if(m==='download'){e.preventDefault();_save();return;}if(m==='native'){e.preventDefault();navigator.share({files:[file],text:msg}).then(()=>{track('share_card_action',{method:'native_done'});_lbgCl('share_card_native_done','shared');}).catch(()=>{});}});
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',k);}});
   document.body.appendChild(ov);
 }
