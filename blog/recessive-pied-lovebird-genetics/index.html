@@ -1284,6 +1284,10 @@ footer,.footer-inner,.footer-bar,.seo-band,.rp,.result-panel{--accent-strong:#4c
    Legacy article CSS also styled .footer-inner as a flex row; this wins over it. */
 .site-footer .footer-inner{display:block;max-width:1480px;margin:0 auto;padding:0 clamp(16px,4vw,48px);align-items:initial;justify-content:initial;gap:0;flex-wrap:nowrap}
 .site-footer .footer-inner p{font-size:inherit;color:inherit}
+.site-footer .footer-inner .footer-col-lbl{font-size:9px;color:#4ca154}
+.site-footer .footer-inner .footer-brand-name{font-size:14px;color:#f0f0ee}
+.site-footer .footer-inner .footer-brand-sub{font-size:12px;color:#666}
+.site-footer .footer-inner .footer-legal{font-size:11px;color:#444}
 @media(max-width:768px){.site-footer .footer-inner{padding-left:clamp(16px,4vw,48px);padding-right:clamp(16px,4vw,48px)}}
 @media(max-width:760px){.site-footer .footer-inner{padding-left:16px;padding-right:16px}}
 </style>
@@ -1343,13 +1347,15 @@ footer,.footer-inner,.footer-bar,.seo-band,.rp,.result-panel{--accent-strong:#4c
         <a href="/blog/basics/">Genetics Basics</a>
         <a href="/blog/pairings/">Pairing Guides</a>
         <a href="https://budgerigargenetics.com/" rel="noopener" target="_blank">Budgerigar Genetics</a>
+        <a href="/about/">About KinBird Aviary</a>
+        <a href="/how-results-are-verified/">How Results Are Verified</a>
         <a href="/privacy">Privacy Policy</a>
         
       </div>
     </div>
     <p class="footer-legal">© <span class="cur-year">2026</span> KinBird Aviary &amp; Ayaan Shohan. All rights reserved. Unauthorized reproduction of the source code, calculator logic, or written content is prohibited. Scientific reference: <em>Lovebird Compendium</em>, Dirk Van den Abeele (2016).</p>  </div>
 </footer>
-<script>document.querySelectorAll(".cur-year").forEach(function(e){e.textContent=new Date().getFullYear();});</script>
+<script>document.querySelectorAll(".cur-year").forEach(function(e){var y=new Date().getFullYear();e.textContent=y>2026?"2026-"+y:"2026";});</script>
 <!-- GLOBAL-FOOTER:END -->
 
 <script>
