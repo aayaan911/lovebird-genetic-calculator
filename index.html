@@ -710,6 +710,10 @@ select.filled{background-color:var(--bg-input-filled);border-color:var(--border-
 .cbs-opt.cbs-off{opacity:0.4;cursor:not-allowed;}
 .cbs-opt.cbs-off:hover{background:transparent;}
 .cbs-opt.cbs-off>span{white-space:normal;}
+.cbs-opt.cbs-why{opacity:1;}
+.cbs-opt.cbs-why>span{padding:8px 0;color:var(--text-3);}
+.cbs-why-txt{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;font-weight:500;color:var(--text-1);}
+.ph,.connector-badge{cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .cbs-opt.cbs-sel{background:var(--accent-dim);color:var(--accent-text);}
 .cbs-opt>span{flex:1;min-width:0;white-space:nowrap;}
 .cbs-opt .cbs-check{opacity:0;flex-shrink:0;color:var(--accent-text);}
@@ -3573,7 +3577,7 @@ function _cbsMenuFromSelect(sel){
 function _cbsOptHTML(o,cur){
   const val=o.value, lbl=(o.textContent||'').trim();
   const seld=(val===cur);
-  if(o.disabled)return `<div class="cbs-opt cbs-off" role="option" aria-disabled="true" aria-selected="false"><span>${_cbsEsc(lbl)}</span></div>`;
+  if(o.disabled)return `<div class="cbs-opt cbs-off" role="option" aria-disabled="true" aria-selected="false" data-why="${_cbsEsc(o.title||'')}"><span>${_cbsEsc(lbl)}</span></div>`;
   return `<div class="cbs-opt${seld?' cbs-sel':''}" role="option" tabindex="0" aria-selected="${seld?'true':'false'}" data-cbs-val="${_cbsEsc(val)}"><span>${_cbsEsc(lbl)}</span>${_cbsCheck}</div>`;
 }
 function _cbsCurrentLabel(sel){
@@ -3628,7 +3632,12 @@ function _cbsSyncSheet(){
 }
 function _cbsClose(except){document.querySelectorAll('details.cbs[open]').forEach(d=>{if(d!==except){d.open=false;const s=d.querySelector('summary');if(s)s.setAttribute('aria-expanded','false');}});}
 function _cbsPick(opt){
-  if(opt.classList&&opt.classList.contains('cbs-off'))return;
+  if(opt.classList&&opt.classList.contains('cbs-off')){
+    /* greyed-out option: say why instead of ignoring the tap */
+    const why=opt.getAttribute('data-why');
+    if(why&&!opt.classList.contains('cbs-why')){const t=document.createElement('span');t.className='cbs-why-txt';t.setAttribute('role','status');t.textContent=why+'.';opt.classList.add('cbs-why');opt.querySelector('span').appendChild(t);track('disabled_option_tapped');}
+    return;
+  }
   const det=opt.closest('details.cbs');
   if(!det)return;
   const sel=det.querySelector('select.cbs-native');
@@ -3636,7 +3645,9 @@ function _cbsPick(opt){
   const val=opt.getAttribute('data-cbs-val');
   sel.value=val;
   det.open=false;
-  sel.dispatchEvent(new Event('change',{bubbles:true}));
+  /* let the sheet close on screen first, then recalculate: keeps taps fast on slow phones */
+  const go=()=>sel.dispatchEvent(new Event('change',{bubbles:true}));
+  if(document.hidden)go();else requestAnimationFrame(()=>setTimeout(go,0));
 }
 document.addEventListener('click',function(e){
   if(e.target&&e.target.id==='cbs-backdrop')return; // handled by its own listener
@@ -3680,6 +3691,17 @@ document.addEventListener('keydown',function(e){
   if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('cbs-opt')){e.preventDefault();_cbsPick(e.target);}
 });
 
+/* Parent header opens that parent's bird series; the x opens the first empty one, or shows the results */
+document.addEventListener('click',function(e){
+  if(!e.target.closest)return;
+  var ph=e.target.closest('.pcard .ph'),cn=e.target.closest('.connector-badge');if(!ph&&!cn)return;
+  var sel=null;
+  if(ph)sel=ph.closest('.pcard').querySelector('select[id$="-base"]');
+  else sel=['p1-base','p2-base'].map(function(i){return document.getElementById(i);}).filter(function(x){return x&&!x.value;})[0];
+  var d=sel&&sel.closest('details.cbs');
+  if(d)setTimeout(function(){d.open=true;},0);
+  else if(cn){var rc=document.getElementById('rc');if(rc)rc.scrollIntoView({behavior:'smooth',block:'start'});}
+});
 document.addEventListener('click',function(e){var nt=e.target.closest&&e.target.closest('.no-traits');if(nt){var card=nt.closest('.pcard');var btn=card&&card.querySelector('.add-btn');if(btn)btn.click();}});
 document.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var nt=e.target.closest&&e.target.closest('.no-traits');if(nt){e.preventDefault();nt.click();}});
 document.querySelectorAll('select.cbs-native').forEach(function(el){el.setAttribute('tabindex','-1');el.setAttribute('aria-hidden','true');});
